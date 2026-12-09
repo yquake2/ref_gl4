@@ -298,7 +298,7 @@ RenderBrushPoly(entity_t *currententity, msurface_t *fa)
 
 	image = R_TextureAnimation(currententity, fa->texinfo);
 
-	if (fa->flags & SURF_DRAWTURB)
+	if ((fa->flags & SURF_DRAWTURB) || (fa->texinfo->flags & SURF_WARP))
 	{
 		GL4_Bind(image->texnum);
 
@@ -518,13 +518,17 @@ DrawInlineBModel(entity_t *currententity, gl4model_t *currentmodel)
 		if (((psurf->flags & SURF_PLANEBACK) && (dot < -BACKFACE_EPSILON)) ||
 			(!(psurf->flags & SURF_PLANEBACK) && (dot > BACKFACE_EPSILON)))
 		{
-			if (psurf->texinfo->flags & (SURF_TRANS33 | SURF_TRANS66))
+			if (psurf->texinfo->flags & SURF_SKY)
+			{
+				continue;
+			}
+			else if (psurf->texinfo->flags & (SURF_TRANS33 | SURF_TRANS66))
 			{
 				/* add to the translucent chain */
 				psurf->texturechain = gl4_alpha_surfaces;
 				gl4_alpha_surfaces = psurf;
 			}
-			else if(!(psurf->flags & SURF_DRAWTURB))
+			else if (!(psurf->flags & SURF_DRAWTURB) && !(psurf->texinfo->flags & SURF_WARP))
 			{
 				SetAllLightFlags(psurf);
 				RenderLightmappedPoly(currententity, psurf);
